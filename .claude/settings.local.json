@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2U5MDZkNDBhZGVmNDRlNjhhM2I0ZjhjN2U2ZGY4YmIwEgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=89354086\" -o \"grab-rider-churn-prd.html\")",
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2EyNDkwMmI4OTFmNzRhMzc4MjliODg5M2FmMmIyMjZiEgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=89354086\" -o \"simplified-delivery-summary.html\")",
+      "Bash(curl -sL \"https://lh3.googleusercontent.com/aida/ADBb0uhhJFm4-pTFMiG-sOW3lBisNOt8gR0MxHkXZdLwYBPkskVuLBktRNU_xUS1uMZ66-4uES_dBzi8fg8hkc9GKC4jjTAEIOx75Ir_5Vwp3S9f7tLBIgzO7_SWNzxZpnf8NtTZxNGxEyCku_kx0hHElcgemR6g2E74KHwjeB37BL-4VKUQrNcsoDhoHWtY23m2aW4vOuxcdT2ciD5jesSFL6LtR7UsqjBjIT5PcVc68rpxD52Wk9r5PS4_whs\" -o \"simplified-delivery-summary.png\")",
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzNmOTFjMTFkZDQ2ZTQ0MTM4NGQxZjNiMTkzNWFiNDU3EgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=89354086\" -o \"incoming-order.html\")",
+      "Bash(curl -sL \"https://lh3.googleusercontent.com/aida/ADBb0uggZ_7glKsW_nUcEj6P2zteS26NxdvocIzmjVjQnbc_0VmmoErWI2HMxnqxVC7Z70JkXo3v1Iy6ZhGg8nwKLNbYB5bm53YQUNumLy4G91mISGwmy9_j7IRwKx9Er2ggTumYgYl24gP069pqulKO4DyVbkS9pmVODNeHpHkTwyNDyTFFG606cr4XfHIKppc6bY8Ps8vglor2Hdit0_JnufuoEoqt-n6lTVvHX3HB1BagrMwzHHHW\" -o \"incoming-order.png\")",
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sXzQ4M2RmOTVlY2VhNjQ2MGRiZTZhZGIyZTIxZTIzMzVmEgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=89354086\" -o \"home-offline-status.html\")",
+      "Bash(curl -sL \"https://lh3.googleusercontent.com/aida/ADBb0ugNhSV7DryDuFcAsKGEF4-XvaLuc9dwxLHpSAur6Shsh3UU89BvJgmHrIJMTH6FOKomI47Dam2NEZp1jmT0J4E_StSJXlsjCEveIr6Vshq53uUnM3rrhI-7LfwSJDi-7gfobQMz2_--t3oFEqF3IOZSbFXOJqhpGK2sIyntsuAkD7TajliL6eRuZKKC_zRmaKB7k8xx0KPU0Z4NriauJ9Mk_uBsoOO97eC9vLsUaQg16USr7OSofiwZrfU6\" -o \"home-offline-status.png\")",
+      "mcp__stitch__generate_screen_from_text",
+      "mcp__stitch__list_screens",
+      "mcp__stitch__edit_screens",
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2Q2NDNmODg5M2JkNjRlZWVhYzUwNDExMjU5ZDM3NTVkEgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=96797242\" -o \"delivery-completion.html\")",
+      "Bash(curl -sL \"https://lh3.googleusercontent.com/aida/ADBb0uiOyqNz3jqRmFVLIl7Js-9Yk81y401fjEpFfVu52y8YXXG908B4er6VqpKbsFWsW5btTwbg4iKDzOYMlvAxlFABu-eJPfKbtdAd9Be09ovh-4fQTskWyH-NUa_zEpreSTgVtoU4m9QM4CaZ_SDQcpEAdfxghJj0OKf8b6HhnbgzceaF2SGySN8rZ_I3-4TAdxZpM1ditIBkf7gRIYvewXxu6msiiVHTLr6S3lsCrd3R-RP9B6ITu2sYbWS3\" -o \"delivery-completion.png\")",
+      "Skill(update-config)",
+      "Bash(curl -sL \"https://contribution.usercontent.google.com/download?c=CgthaWRhX2NvZGVmeBJ8Eh1hcHBfY29tcGFuaW9uX2dlbmVyYXRlZF9maWxlcxpbCiVodG1sX2JmYTYzZWFhNWU5NjQ5MWU4MzU3OGYyN2Y5NjZhNjE4EgsSBxCvjozhzwkYAZIBJAoKcHJvamVjdF9pZBIWQhQxNTAzMDkyMzU5NDA2NzUxMDU0NA&filename=&opi=96797242\" -o \"home-offline-bahasa.html\")",
+      "Bash(curl -sL \"https://lh3.googleusercontent.com/aida/ADBb0ugmV2pqy5Yl2Vi9NB7yBfbZd-yvAd57LkmY-7OnwdeTArh1IuHkKLg--vSTBNZbDLlofgw8gA0Pr65xGbEBpoYGRhZ8fUTyOl14slTfaueSQhULbWvZCZhVaUdfirX0sqlI_5hYdSmHgTjAlwvNXF-53WnY8gPd76x7G8AF3A9nIwDgHz9E9WM_bpJl11g6kVrID1vuy95Tm56iDn13ZdpX4NcgIVGOBY_KqO0cLtXLT5jBVVGHN7hwqPOr\" -o \"home-offline-bahasa.png\")",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/)",
+      "Bash(kill 19154)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8080/index.html)",
+      "Bash(pip3 list:*)",
+      "Bash(pip3 install:*)",
+      "Bash(python3 backend/seed.py)",
+      "Bash(python3 backend/query.py)",
+      "Bash(\"/Users/vaibhavkumar/Downloads/Case studies/Grab:*)",
+      "Bash(python3 backend/migrate_to_supabase.py)",
+      "Bash(nslookup db.hquipuqfxsinqadeegzl.supabase.co)",
+      "Bash(curl -s --max-time 5 -o /dev/null -w \"%{http_code}\" https://hquipuqfxsinqadeegzl.supabase.co)",
+      "Bash(gh auth:*)",
+      "Bash(brew install:*)"
+    ]
+  }
+}

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GrabDP Starter App — Prototype</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+<style>
+  :root {
+    --surface: #121416; --primary: #52e078; --primary-container: #00b14f;
+    --on-primary: #003915; --on-primary-container: #003a15;
+    --surface-container: #1e2022; --surface-container-high: #282a2c;
+    --surface-container-highest: #333537; --surface-container-low: #1a1c1e;
+    --surface-container-lowest: #0c0e10; --surface-bright: #37393b;
+    --on-surface: #e2e2e5; --on-surface-variant: #bccbb9;
+    --outline-variant: #3d4a3d; --surface-variant: #333537;
+    --tertiary: #ffba3f; --tertiary-container: #cc8d00;
+    --error: #ffb4ab; --secondary: #c7c6c6; --secondary-container: #484949;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0a0a0a;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; margin: 0;
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Phone frame */
+  #phone {
+    width: 390px;
+    height: 844px;
+    background: var(--surface);
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 0 0 2px #2a2a2a, 0 0 0 6px #1a1a1a, 0 40px 80px rgba(0,0,0,0.8);
+  }
+
+  /* Screen container */
+  #screen-wrap {
+    width: 100%; height: 100%;
+    position: relative; overflow: hidden;
+  }
+
+  /* Individual screens */
+  .screen {
+    position: absolute; inset: 0;
+    background: var(--surface);
+    color: var(--on-surface);
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    opacity: 0; pointer-events: none; transform: translateX(30px);
+  }
+  .screen.active {
+    opacity: 1; pointer-events: all; transform: translateX(0);
+  }
+  .screen.slide-up {
+    transform: translateY(100%); opacity: 1;
+  }
+  .screen.slide-up.active {
+    transform: translateY(0); opacity: 1;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  }
+
+  /* Bottom sheet overlay */
+  #offline-sheet-overlay {
+    position: absolute; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  #offline-sheet-overlay.active { opacity: 1; pointer-events: all; }
+
+  #offline-sheet {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(30, 32, 34, 0.97); backdrop-filter: blur(20px);
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 0 1.5rem 2.5rem;
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #offline-sheet-overlay.active #offline-sheet { transform: translateY(0); }
+
+  /* Incoming order banner (countdown) */
+  #order-countdown {
+    position: absolute; top: 80px; left: 16px; right: 16px; z-index: 50;
+    background: rgba(30,32,34,0.95); backdrop-filter: blur(16px);
+    border-radius: 1rem; border: 1px solid rgba(82,224,120,0.2);
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    transform: translateY(-120px); opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #order-countdown.visible { transform: translateY(0); opacity: 1; }
+
+  /* Material icons */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-family: 'Material Symbols Outlined'; font-style: normal;
+    font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none;
+    display: inline-block; white-space: nowrap; word-wrap: normal;
+    direction: ltr; -webkit-font-smoothing: antialiased;
+  }
+  .fill-1 { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+  /* Animations */
+  @keyframes ping { 75%,100%{transform:scale(1.8);opacity:0} }
+  .animate-ping { animation: ping 1.2s cubic-bezier(0,0,0.2,1) infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .animate-pulse { animation: pulse 2s cubic-bezier(0.4,0,0.6,1) infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .animate-spin { animation: spin 1s linear infinite; }
+
+  /* Progress bar transition */
+  .progress-bar { transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  /* Confetti */
+  .confetti { position:absolute; border-radius:2px; animation: fall linear infinite; }
+  @keyframes fall {
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1}
+    100%{transform:translateY(900px) rotate(720deg);opacity:0}
+  }
+
+  /* Button active states */
+  button:active { transform: scale(0.97); }
+  button { transition: transform 0.1s ease; cursor: pointer; }
+
+  /* Toggle transition */
+  .toggle-dot { transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), background-color 0.3s ease; }
+  .toggle-pill { transition: background-color 0.3s ease, border-color 0.3s ease; }
+
+  /* Scrollbar hide */
+  .no-scroll::-webkit-scrollbar { display: none; }
+  .no-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Heat glow */
+  .heat-glow-red { box-shadow: 0 0 40px 15px rgba(255,180,171,0.15); }
+  .heat-glow-orange { box-shadow: 0 0 35px 12px rgba(255,186,63,0.12); }
+</style>
+</head>
+<body>
+
+<div id="phone">
+<div id="screen-wrap">
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 1: HOME OFFLINE                          -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="screen active" id="s-home" style="overflow:hidden;">
+
+    <!-- Header -->
+    <header style="background:rgba(18,20,22,0.85);backdrop-filter:blur(20px);position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid rgba(61,74,61,0.3);">
+      <div style="display:flex;align-items:center;gap:12px;cursor:pointer;" id="toggle-btn">
+        <span id="toggle-label" style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.1rem;text-transform:uppercase;letter-spacing:0.1em;color:white;transition:color 0.3s ease;">Offline</span>
+        <div style="position:relative;">
+          <div id="toggle-ping" style="position:absolute;inset:0;border-radius:9999px;background:rgba(82,224,120,0.3);display:none;" class="animate-ping"></div>
+          <div id="toggle-pill" class="toggle-pill" style="width:40px;height:20px;background:var(--surface-container-highest);border-radius:9999px;border:1px solid rgba(61,74,61,0.4);position:relative;">
+            <div id="toggle-dot" class="toggle-dot" style="position:absolute;left:4px;top:4px;width:12px;height:12px;background:rgba(188,203,185,0.6);border-radius:9999px;box-shadow:0 1px 3px rgba(0,0,0,0.3);"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:1rem;color:var(--primary);">Budi</span>
+        <div style="width:40px;height:40px;border-radius:9999px;overflow:hidden;border:2px solid rgba(82,224,120,0.2);background:var(--surface-container-highest);">
+          <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXOIZut9zOQ4Py4L_GPRZoepkv5qgw_sTJ7BLPzDOJmV2wfYu1PFL6_tPqDksYENHdc3iY8wmWb5HQlxXYLnGHBO1U643QnxTM_3WlqNQbkWEhkTSlSbEBELET2szmWj-7C8c2Ai8vm4p7hYYqf30ieAG9qgci0cLnWGSOO3xsN_QQQUpi5L45IL61O73-4dWJ9p10g_f6RGMmHk0WOnPtbccXqK9KBE_-TAYHaFAKxc_chbQbjEdFceSJG60OwDxHGEbjzs3SXu6k" style="width:100%;height:100%;object-fit:cover;" alt="Budi"/>
+        </div>
+      </div>
+    </header>
+
+    <!-- Countdown banner (shown when online) -->
+    <div id="order-countdown">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="material-symbols-outlined fill-1" style="color:var(--primary);font-size:20px;">delivery_dining</span>
+        <div>
+          <p style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:0.8rem;color:var(--on-surface);">Mencari pesanan untukmu...</p>
+          <p style="font-size:0.7rem;color:var(--on-surface-variant);margin-top:1px;">Pesanan akan masuk dalam <span id="countdown-num" style="color:var(--primary);font-weight:700;">10</span>s</p>
+        </div>
+      </div>
+      <div style="position:relative;width:32px;height:32px;">
+        <svg viewBox="0 0 32 32" style="width:32px;height:32px;transform:rotate(-90deg);">
+          <circle cx="16" cy="16" r="13" fill="none" stroke="var(--surface-container-highest)" stroke-width="3"/>
+          <circle id="countdown-circle" cx="16" cy="16" r="13" fill="none" stroke="var(--primary)" stroke-width="3" stroke-dasharray="81.7" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear;"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Main scroll content -->
+    <main style="padding:16px 24px 32px;display:flex;flex-direction:column;gap:24px;flex:1;overflow-y:auto;" class="no-scroll">
+
+      <!-- Earnings Card -->
+      <section>
+        <div style="position:relative;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--primary-container));padding:24px;box-shadow:0 8px 32px rgba(0,177,79,0.2);">
+          <div style="position:absolute;top:0;right:0;width:128px;height:128px;background:rgba(255,255,255,0.1);border-radius:9999px;margin:-64px -64px 0 0;filter:blur(40px);"></div>
+          <div style="position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <div>
+                <span style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;color:rgba(0,58,21,0.7);display:block;">STARTER BONUS — SEKALI SEUMUR HIDUP</span>
+                <span style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.875rem;color:var(--on-primary-container);line-height:1.1;">IDR 35.000</span>
+              </div>
+              <div style="background:rgba(0,58,21,0.1);padding:8px;border-radius:8px;backdrop-filter:blur(4px);">
+                <span class="material-symbols-outlined fill-1" style="color:var(--on-primary-container);">stars</span>
+              </div>
+            </div>
+            <p style="font-size:0.875rem;color:var(--on-primary-container);font-weight:500;margin-bottom:16px;">Selesaikan 5 antar, dapatkan bonus!</p>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;font-weight:700;color:var(--on-primary-container);margin-bottom:6px;">
+                <span>Progress</span>
+                <span id="progress-label">1/5 Selesai</span>
+              </div>
+              <div style="height:12px;background:rgba(0,58,21,0.2);border-radius:9999px;overflow:hidden;">
+                <div id="progress-bar" class="progress-bar" style="height:100%;background:rgba(255,255,255,0.7);border-radius:9999px;width:20%;box-shadow:0 0 10px rgba(255,255,255,0.4);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Heat Map -->
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;">
+          <h3 style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:1.125rem;margin:0;">Zona Permintaan Tinggi</h3>
+          <span style="color:var(--on-surface-variant);font-size:0.6875rem;font-weight:500;">Diperbarui 2 menit lalu</span>
+        </div>
+        <div style="position:relative;height:220px;border-radius:16px;overflow:hidden;background:var(--surface-container-low);border:1px solid rgba(61,74,61,0.2);">
+          <div style="position:absolute;inset:0;filter:grayscale(1) contrast(1.2);opacity:0.35;">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFZAUxveph5MVTcl-No4aS7-THHLLCy9GhBml3kCi1k4A3W8wtlqlNhNikxOw3IYrSHJHLzDw-d-S9ov2XqG2VENLt7hdX_JgysI381OBfMrPCpRMiIjVIfq5ZIjeBfrp0vkOchDVV4G_lUPx8Vakkc7JIJ07fhSi1qGTlGEGoRvJffnIUXuOuPNIdLdZlNPZbWSRQKZrdAsGgSX3IPyDWO5Ys_EStDnHjr7RsN-bEQzeAEO2_G9SC37K_AaFp3OmtxBzDwK0WEuEj" style="width:100%;height:100%;object-fit:cover;" alt="Map"/>
+          </div>
+          <div style="position:absolute;top:40px;left:25%;width:100px;height:100px;border-radius:9999px;background:rgba(255,180,171,0.3);filter:blur(35px);" class="heat-glow-red animate-pulse"></div>
+          <div style="position:absolute;bottom:30px;right:20%;width:120px;height:120px;border-radius:9999px;background:rgba(255,186,63,0.2);filter:blur(40px);" class="heat-glow-orange"></div>
+          <div style="position:absolute;top:55px;left:35%;cursor:pointer;" onclick="showHotspotSheet('Kelapa Gading', -6.1619, 106.9021)">
+            <div style="background:rgba(51,53,55,0.92);backdrop-filter:blur(8px);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,180,171,0.5);box-shadow:0 4px 12px rgba(0,0,0,0.3);">
+              <span style="color:var(--error);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:0.05em;">Kelapa Gading</span>
+            </div>
+          </div>
+          <div style="position:absolute;bottom:50px;right:28%;cursor:pointer;" onclick="showHotspotSheet('SCBD', -6.2146, 106.8089)">
+            <div style="background:rgba(51,53,55,0.92);backdrop-filter:blur(8px);padding:3px 10px;border-radius:9999px;border:1px solid rgba(255,186,63,0.5);">
+              <span style="color:var(--tertiary);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:0.05em;">SCBD</span>
+            </div>
+          </div>
+          <div style="position:absolute;top:50%;left:8%;cursor:pointer;" onclick="showHotspotSheet('Cempaka Putih', -6.1776, 106.8727)">
+            <div style="background:rgba(51,53,55,0.92);backdrop-filter:blur(8px);padding:3px 10px;border-radius:9999px;border:1px solid rgba(82,224,120,0.4);">
+              <span style="color:var(--primary);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:0.05em;">Cempaka Putih</span>
+            </div>
+          </div>
+          <!-- Driver pin -->
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);">
+            <div style="position:relative;">
+              <div id="driver-ping" style="position:absolute;inset:0;background:rgba(82,224,120,0.4);border-radius:9999px;"></div>
+              <div style="position:relative;background:var(--primary);color:var(--on-primary);width:36px;height:36px;border-radius:9999px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.4);border:2px solid var(--surface);">
+                <span class="material-symbols-outlined fill-1" style="font-size:18px;">moped</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Time Slots -->
+      <section>
+        <h3 style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:1.125rem;margin:0 0 12px;">Waktu terbaik untuk online:</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <!-- LIVE SLOT FIRST -->
+          <div style="background:rgba(204,141,0,0.12);border-radius:16px;padding:16px;border:2px solid rgba(255,186,63,0.35);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+              <span class="material-symbols-outlined fill-1" style="color:var(--tertiary);font-size:20px;">restaurant</span>
+              <span style="background:var(--tertiary);color:#432c00;font-size:7px;font-weight:900;padding:2px 6px;border-radius:4px;text-transform:uppercase;">SEKARANG</span>
+            </div>
+            <p style="font-weight:700;font-size:0.875rem;color:var(--tertiary);margin:0 0 4px;">Makan Siang</p>
+            <p style="color:var(--on-surface-variant);font-size:0.75rem;margin:0;">11:30 – 13:30</p>
+          </div>
+          <div style="background:var(--surface-container);border-radius:16px;padding:16px;border:1px solid rgba(61,74,61,0.2);">
+            <span class="material-symbols-outlined" style="color:var(--on-surface-variant);font-size:20px;display:block;margin-bottom:8px;">dinner_dining</span>
+            <p style="font-weight:700;font-size:0.875rem;margin:0 0 4px;">Makan Malam</p>
+            <p style="color:var(--on-surface-variant);font-size:0.75rem;margin:0;">17:30 – 20:30</p>
+          </div>
+          <div style="background:var(--surface-container);border-radius:16px;padding:16px;border:1px solid rgba(61,74,61,0.2);opacity:0.5;">
+            <span class="material-symbols-outlined" style="color:var(--on-surface-variant);font-size:20px;display:block;margin-bottom:8px;">coffee</span>
+            <p style="font-weight:700;font-size:0.875rem;margin:0 0 4px;">Sarapan Rush</p>
+            <p style="color:var(--on-surface-variant);font-size:0.75rem;margin:0;">07:00 – 09:30</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav style="flex-shrink:0;background:rgba(18,20,22,0.85);backdrop-filter:blur(20px);border-radius:24px 24px 0 0;padding:12px 48px 32px;display:flex;justify-content:space-around;align-items:center;box-shadow:0 -8px 24px rgba(0,0,0,0.3);">
+      <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--primary);text-decoration:none;">
+        <span class="material-symbols-outlined fill-1">home_filled</span>
+        <span style="font-size:0.6875rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Beranda</span>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(156,163,175,0.6);text-decoration:none;">
+        <span class="material-symbols-outlined">payments</span>
+        <span style="font-size:0.6875rem;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;">Penghasilan</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 2: INCOMING ORDER                        -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="screen slide-up" id="s-incoming" style="overflow:hidden;">
+    <!-- Map bg -->
+    <div style="position:absolute;inset:0;z-index:0;">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5HNqtd2ipkP5YPmWXRDyLuktFIIqur3iYJLk9rDgTk7GADrQ5RGk1h23DlKXyxJgLoNpp_G_N5Xk7RcFhWYleaSfM2ml5cKmqjcQCCxwoth3cyLKszRVKePuhpSgL5JbBAcJvmfLcyiZyxNWKwsiUHZgtqRJsxSNXhLqz--d06UPwbiHsNG4kD5IaidlU0lCz_pzSJeke-8GVoN6BlI3A4dsKcuoOyH3JYIDFgLO9-tXqpPTBlxPAU0XUpu4k3oB5T1t71yLcDm_o" style="width:100%;height:100%;object-fit:cover;opacity:0.5;" alt="Map route"/>
+      <div style="position:absolute;inset:0;background:linear-gradient(to bottom, rgba(18,20,22,0.4) 0%, transparent 40%, rgba(18,20,22,1) 75%);"></div>
+    </div>
+
+    <!-- Distance chips -->
+    <div style="position:relative;z-index:10;padding:64px 24px 0;display:flex;flex-direction:column;gap:10px;">
+      <div style="background:rgba(40,42,44,0.92);backdrop-filter:blur(12px);padding:12px 16px;border-radius:12px;border-left:4px solid var(--primary);box-shadow:0 8px 24px rgba(0,0,0,0.3);display:inline-flex;flex-direction:column;">
+        <span style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--on-surface-variant);font-weight:500;margin-bottom:2px;">Ke Restoran</span>
+        <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:1.1rem;color:var(--primary);">1.2 km ke restoran</span>
+      </div>
+      <div style="align-self:flex-end;background:rgba(40,42,44,0.92);backdrop-filter:blur(12px);padding:12px 16px;border-radius:12px;border-right:4px solid var(--tertiary);box-shadow:0 8px 24px rgba(0,0,0,0.3);display:inline-flex;flex-direction:column;">
+        <span style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--on-surface-variant);font-weight:500;margin-bottom:2px;">Ke Pelanggan</span>
+        <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:1.1rem;color:var(--tertiary);">3.4 km ke pelanggan</span>
+      </div>
+    </div>
+
+    <!-- Order card -->
+    <div style="position:relative;z-index:10;margin-top:auto;overflow-y:auto;padding:0 20px 16px;" class="no-scroll">
+      <div style="background:rgba(51,53,55,0.88);backdrop-filter:blur(24px);border-radius:28px;padding:24px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 24px 64px rgba(0,0,0,0.5);display:flex;flex-direction:column;gap:18px;">
+
+        <!-- Badge + Restaurant -->
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <span style="background:rgba(82,224,120,0.15);color:var(--primary);padding:4px 12px;border-radius:9999px;font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;display:inline-block;margin-bottom:6px;">Pesanan Masuk</span>
+            <h2 style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.375rem;margin:0;line-height:1.2;">McD Kelapa Gading</h2>
+            <p style="color:var(--on-surface-variant);font-size:0.875rem;margin:4px 0 0;">3 item</p>
+          </div>
+          <div style="width:48px;height:48px;background:var(--surface-bright);border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <span class="material-symbols-outlined fill-1" style="color:var(--primary);font-size:28px;">lunch_dining</span>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:12px;background:var(--surface-container-low);padding:12px;border-radius:14px;">
+            <div style="background:var(--primary-container);color:var(--on-primary-container);font-weight:700;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:0.875rem;flex-shrink:0;">2</div>
+            <span style="font-weight:600;font-size:0.875rem;">McChicken Value Meal</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;background:var(--surface-container-low);padding:12px;border-radius:14px;">
+            <div style="background:var(--primary-container);color:var(--on-primary-container);font-weight:700;border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:0.875rem;flex-shrink:0;">1</div>
+            <span style="font-weight:600;font-size:0.875rem;">McFlurry Oreo</span>
+          </div>
+        </div>
+
+        <!-- Milestone progress — no per-order earnings shown -->
+        <div style="background:var(--surface-container);border-radius:14px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:0.6875rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--primary);">Menuju Bonus IDR 35.000</span>
+            <span style="font-family:'Plus Jakarta Sans';font-weight:700;font-size:0.875rem;">2/5</span>
+          </div>
+          <div style="height:8px;background:var(--surface-variant);border-radius:9999px;overflow:hidden;">
+            <div style="height:100%;background:var(--primary);border-radius:9999px;width:40%;box-shadow:0 0 10px rgba(82,224,120,0.5);"></div>
+          </div>
+          <p style="color:var(--on-surface-variant);font-size:0.6875rem;margin-top:6px;">Ambil pesanan ini → maju ke antar ke-3!</p>
+        </div>
+
+        <!-- CTA -->
+        <button onclick="goToCompletion()" style="width:100%;height:64px;background:var(--primary-container);color:var(--on-primary-container);border-radius:20px;border:none;font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(0,177,79,0.3);">
+          <span class="material-symbols-outlined fill-1">navigation</span>
+          Mulai Navigasi
+        </button>
+        <button onclick="skipOrder()" style="width:100%;background:none;border:none;color:var(--on-surface-variant);font-size:0.875rem;font-weight:500;padding:8px;text-align:center;">
+          Lewati Pesanan Ini
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav style="flex-shrink:0;position:relative;z-index:20;background:rgba(18,20,22,0.85);backdrop-filter:blur(20px);border-radius:24px 24px 0 0;padding:12px 48px 32px;display:flex;justify-content:space-around;align-items:center;">
+      <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--primary);text-decoration:none;">
+        <span class="material-symbols-outlined fill-1">home_filled</span>
+        <span style="font-size:0.6875rem;font-weight:500;text-transform:uppercase;">Beranda</span>
+      </a>
+      <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:4px;color:rgba(156,163,175,0.6);text-decoration:none;">
+        <span class="material-symbols-outlined">payments</span>
+        <span style="font-size:0.6875rem;font-weight:500;text-transform:uppercase;">Penghasilan</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SCREEN 3: DELIVERY COMPLETION                   -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <div class="screen slide-up" id="s-completion">
+    <div style="flex:1;display:flex;flex-direction:column;padding:48px 24px 120px;gap:24px;overflow-y:auto;" class="no-scroll">
+
+      <!-- Celebration header -->
+      <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:16px;">
+        <div style="width:80px;height:80px;border-radius:9999px;background:rgba(82,224,120,0.15);border:2px solid rgba(82,224,120,0.3);display:flex;align-items:center;justify-content:center;box-shadow:0 0 32px rgba(82,224,120,0.2);">
+          <span class="material-symbols-outlined fill-1" style="color:var(--primary);font-size:40px;">task_alt</span>
+        </div>
+        <div>
+          <h1 style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.875rem;margin:0;line-height:1.1;">Antar Selesai!</h1>
+          <p style="color:var(--on-surface-variant);margin:6px 0 0;font-size:0.875rem;">Kerja bagus, Budi! 💪</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--surface-container);border-radius:16px;padding:20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:0.6875rem;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin:0 0 4px;">Jarak tempuh</p>
+            <p style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.5rem;color:var(--on-surface);margin:0;">4.6 km</p>
+          </div>
+          <span class="material-symbols-outlined" style="color:var(--on-surface-variant);font-size:28px;">route</span>
+        </div>
+        <div style="background:var(--surface-container);border-radius:16px;padding:20px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:0.6875rem;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin:0 0 4px;">Total hari ini</p>
+            <p style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.5rem;color:var(--on-surface);margin:0;">12.3 km</p>
+          </div>
+          <span class="material-symbols-outlined" style="color:var(--on-surface-variant);font-size:28px;">directions_bike</span>
+        </div>
+      </div>
+
+      <!-- Milestone progress card (NO IDR per delivery) -->
+      <div style="background:var(--surface-container-high);border-radius:16px;padding:20px;">
+        <p style="font-size:0.6875rem;color:var(--on-surface-variant);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin:0 0 12px;">Perjalanan menuju bonus kamu</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:0.875rem;font-weight:600;color:var(--on-surface);">3 dari 5 antar selesai. Terus semangat!</span>
+          <span style="font-family:'Plus Jakarta Sans';font-weight:800;color:var(--primary);">3/5</span>
+        </div>
+        <div style="height:10px;background:var(--surface-variant);border-radius:9999px;overflow:hidden;">
+          <div id="completion-bar" class="progress-bar" style="height:100%;background:var(--primary);border-radius:9999px;width:0%;box-shadow:0 0 12px rgba(82,224,120,0.5);"></div>
+        </div>
+        <p style="color:var(--on-surface-variant);font-size:0.75rem;margin:8px 0 0;">Tinggal 2 lagi untuk dapat <span style="color:var(--primary);font-weight:700;">IDR 35.000</span>!</p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="position:absolute;bottom:0;left:0;right:0;padding:16px 24px 40px;background:linear-gradient(to top, var(--surface) 70%, transparent);">
+      <button onclick="backToHome()" style="width:100%;height:64px;background:var(--primary-container);color:var(--on-primary-container);border-radius:20px;border:none;font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.125rem;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 24px rgba(0,177,79,0.3);">
+        <span class="material-symbols-outlined fill-1">refresh</span>
+        Lanjut Terima Order
+      </button>
+    </div>
+  </div>
+
+</div><!-- /screen-wrap -->
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- GO OFFLINE BOTTOM SHEET                         -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="offline-sheet-overlay">
+  <div id="offline-sheet">
+    <!-- Handle -->
+    <div style="display:flex;justify-content:center;padding:12px 0 20px;">
+      <div style="width:40px;height:4px;border-radius:9999px;background:var(--surface-variant);"></div>
+    </div>
+    <!-- Content -->
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px;">
+      <div style="width:56px;height:56px;border-radius:9999px;background:var(--surface-container-high);display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+        <span class="material-symbols-outlined" style="color:var(--on-surface-variant);font-size:28px;">wifi_off</span>
+      </div>
+      <h2 style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.375rem;margin:0;">Yakin ingin offline?</h2>
+      <p style="color:var(--on-surface-variant);font-size:0.875rem;margin:0;line-height:1.5;">Kamu tidak akan menerima<br/>pesanan baru saat offline.</p>
+    </div>
+    <!-- Progress reminder -->
+    <div style="background:var(--surface-container);border-radius:16px;padding:16px;margin-bottom:20px;border:1px solid rgba(82,224,120,0.2);">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span class="material-symbols-outlined fill-1" style="color:var(--primary);font-size:18px;">emoji_events</span>
+        <p style="color:var(--primary);font-size:0.875rem;font-weight:700;margin:0;">Bonus hampir didapat!</p>
+      </div>
+      <div style="height:10px;background:var(--surface-variant);border-radius:9999px;overflow:hidden;margin-bottom:8px;">
+        <div style="height:100%;background:var(--primary);border-radius:9999px;width:40%;box-shadow:0 0 10px rgba(82,224,120,0.4);"></div>
+      </div>
+      <p style="color:var(--on-surface-variant);font-size:0.75rem;margin:0;">Kamu sudah <strong style="color:var(--on-surface);">2 dari 5 antar</strong>. Tinggal 3 lagi untuk dapat <strong style="color:var(--primary);">IDR 35.000</strong>!</p>
+    </div>
+    <!-- CTAs -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button onclick="confirmOnline()" style="width:100%;height:64px;background:var(--primary-container);color:var(--on-primary-container);border-radius:20px;border:none;font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.125rem;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(0,177,79,0.3);">
+        <span class="material-symbols-outlined fill-1">bolt</span>
+        Batal, Lanjut Online
+      </button>
+      <button onclick="confirmOffline()" style="width:100%;height:52px;background:var(--secondary-container);color:var(--secondary);border-radius:16px;border:none;font-family:'Plus Jakarta Sans';font-weight:600;font-size:1rem;">
+        Ya, Offline Sekarang
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- HOTSPOT NAVIGATION BOTTOM SHEET                 -->
+<!-- ═══════════════════════════════════════════════ -->
+<div id="hotspot-sheet-overlay" style="position:absolute;inset:0;z-index:110;background:rgba(0,0,0,0.6);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity 0.3s ease;">
+  <div id="hotspot-sheet" style="position:absolute;bottom:0;left:0;right:0;background:rgba(30,32,34,0.97);backdrop-filter:blur(20px);border-radius:1.5rem 1.5rem 0 0;padding:0 1.5rem 2.5rem;transform:translateY(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);">
+    <!-- Handle -->
+    <div style="display:flex;justify-content:center;padding:12px 0 20px;">
+      <div style="width:40px;height:4px;border-radius:9999px;background:var(--surface-variant);"></div>
+    </div>
+    <!-- Content -->
+    <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px;">
+      <div style="width:56px;height:56px;border-radius:9999px;background:var(--surface-container-high);display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+        <span class="material-symbols-outlined fill-1" style="color:var(--primary);font-size:28px;">location_on</span>
+      </div>
+      <h2 style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.375rem;margin:0;">Navigasi ke <span id="hotspot-zone-name" style="color:var(--primary);"></span>?</h2>
+      <p style="color:var(--on-surface-variant);font-size:0.875rem;margin:0;line-height:1.5;">Zona ini sedang ramai permintaan.<br/>Pergi ke sana untuk peluang pesanan lebih tinggi!</p>
+    </div>
+    <!-- CTAs -->
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button id="hotspot-confirm-btn" style="width:100%;height:64px;background:var(--primary-container);color:var(--on-primary-container);border-radius:20px;border:none;font-family:'Plus Jakarta Sans';font-weight:800;font-size:1.125rem;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(0,177,79,0.3);">
+        <span class="material-symbols-outlined fill-1">map</span>
+        Ya, Buka Google Maps
+      </button>
+      <button onclick="closeHotspotSheet()" style="width:100%;height:52px;background:var(--secondary-container);color:var(--secondary);border-radius:16px;border:none;font-family:'Plus Jakarta Sans';font-weight:600;font-size:1rem;">
+        Batal
+      </button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /phone -->
+
+<script>
+  // ── State ──────────────────────────────────────
+  let isOnline = false;
+  let countdownTimer = null;
+  let countdownVal = 10;
+
+  // ── DOM refs ────────────────────────────────────
+  const toggleBtn     = document.getElementById('toggle-btn');
+  const toggleLabel   = document.getElementById('toggle-label');
+  const togglePill    = document.getElementById('toggle-pill');
+  const toggleDot     = document.getElementById('toggle-dot');
+  const togglePing    = document.getElementById('toggle-ping');
+  const driverPing    = document.getElementById('driver-ping');
+  const progressBar   = document.getElementById('progress-bar');
+  const progressLabel = document.getElementById('progress-label');
+  const countdown     = document.getElementById('order-countdown');
+  const countdownNum  = document.getElementById('countdown-num');
+  const countdownCirc = document.getElementById('countdown-circle');
+  const sheetOverlay  = document.getElementById('offline-sheet-overlay');
+  const sHome         = document.getElementById('s-home');
+  const sIncoming     = document.getElementById('s-incoming');
+  const sCompletion   = document.getElementById('s-completion');
+
+  // ── Toggle click ────────────────────────────────
+  toggleBtn.addEventListener('click', () => {
+    if (!isOnline) goOnline();
+    else showOfflineSheet();
+  });
+
+  function goOnline() {
+    isOnline = true;
+    // Toggle UI
+    toggleLabel.style.color = 'var(--primary)';
+    toggleLabel.textContent = 'Online';
+    togglePill.style.background = 'var(--primary-container)';
+    togglePill.style.borderColor = 'rgba(82,224,120,0.5)';
+    toggleDot.style.transform = 'translateX(20px)';
+    toggleDot.style.background = 'white';
+    togglePing.style.display = 'block';
+    driverPing.classList.add('animate-ping');
+    // Show countdown banner
+    countdown.classList.add('visible');
+    startCountdown();
+  }
+
+  function goOffline() {
+    isOnline = false;
+    clearCountdown();
+    toggleLabel.style.color = 'white';
+    toggleLabel.textContent = 'Offline';
+    togglePill.style.background = 'var(--surface-container-highest)';
+    togglePill.style.borderColor = 'rgba(61,74,61,0.4)';
+    toggleDot.style.transform = 'translateX(0)';
+    toggleDot.style.background = 'rgba(188,203,185,0.6)';
+    togglePing.style.display = 'none';
+    driverPing.classList.remove('animate-ping');
+    countdown.classList.remove('visible');
+  }
+
+  // ── Countdown ───────────────────────────────────
+  const CIRCUMFERENCE = 81.7;
+
+  function startCountdown() {
+    countdownVal = 10;
+    countdownNum.textContent = countdownVal;
+    countdownCirc.style.strokeDashoffset = 0;
+
+    countdownTimer = setInterval(() => {
+      countdownVal--;
+      countdownNum.textContent = countdownVal;
+      const offset = CIRCUMFERENCE * (1 - countdownVal / 10);
+      countdownCirc.style.strokeDashoffset = offset;
+
+      if (countdownVal <= 0) {
+        clearInterval(countdownTimer);
+        showIncomingOrder();
+      }
+    }, 1000);
+  }
+
+  function clearCountdown() {
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  }
+
+  // ── Screen transitions ──────────────────────────
+  function showScreen(el) {
+    [sHome, sIncoming, sCompletion].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function showIncomingOrder() {
+    countdown.classList.remove('visible');
+    setTimeout(() => showScreen(sIncoming), 200);
+  }
+
+  function goToCompletion() {
+    showScreen(sCompletion);
+    // Animate progress bar after short delay
+    setTimeout(() => {
+      document.getElementById('completion-bar').style.width = '60%';
+    }, 300);
+  }
+
+  function skipOrder() {
+    showScreen(sHome);
+    startCountdown(); // restart for another order
+    countdown.classList.add('visible');
+  }
+
+  function backToHome() {
+    // Update progress to 3/5
+    progressBar.style.width = '60%';
+    progressLabel.textContent = '3/5 Selesai';
+    showScreen(sHome);
+    // Restart countdown for another order
+    setTimeout(() => {
+      countdownVal = 10;
+      countdownNum.textContent = 10;
+      countdownCirc.style.strokeDashoffset = 0;
+      countdown.classList.add('visible');
+      startCountdown();
+    }, 500);
+  }
+
+  // ── Offline sheet ───────────────────────────────
+  function showOfflineSheet() {
+    sheetOverlay.classList.add('active');
+  }
+
+  function confirmOffline() {
+    sheetOverlay.classList.remove('active');
+    goOffline();
+  }
+
+  function confirmOnline() {
+    sheetOverlay.classList.remove('active');
+  }
+
+  // Close sheet on overlay tap
+  sheetOverlay.addEventListener('click', function(e) {
+    if (e.target === sheetOverlay) confirmOnline();
+  });
+
+  // ── Hotspot navigation sheet ────────────────────
+  const hotspotOverlay   = document.getElementById('hotspot-sheet-overlay');
+  const hotspotSheet     = document.getElementById('hotspot-sheet');
+  const hotspotZoneName  = document.getElementById('hotspot-zone-name');
+  const hotspotConfirmBtn = document.getElementById('hotspot-confirm-btn');
+  let _hotspotMapsUrl = '';
+
+  function showHotspotSheet(name, lat, lng) {
+    hotspotZoneName.textContent = name;
+    _hotspotMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+    hotspotOverlay.style.opacity = '1';
+    hotspotOverlay.style.pointerEvents = 'all';
+    hotspotSheet.style.transform = 'translateY(0)';
+  }
+
+  function closeHotspotSheet() {
+    hotspotOverlay.style.opacity = '0';
+    hotspotOverlay.style.pointerEvents = 'none';
+    hotspotSheet.style.transform = 'translateY(100%)';
+  }
+
+  hotspotConfirmBtn.addEventListener('click', () => {
+    window.open(_hotspotMapsUrl, '_blank');
+    closeHotspotSheet();
+  });
+
+  hotspotOverlay.addEventListener('click', function(e) {
+    if (e.target === hotspotOverlay) closeHotspotSheet();
+  });
+
+  // ── Driver ping animation ───────────────────────
+  setInterval(() => {
+    if (isOnline) {
+      driverPing.style.transform = 'scale(1)';
+      driverPing.style.opacity = '0.6';
+      driverPing.style.transition = 'none';
+      setTimeout(() => {
+        driverPing.style.transition = 'transform 1s ease, opacity 1s ease';
+        driverPing.style.transform = 'scale(2.2)';
+        driverPing.style.opacity = '0';
+      }, 10);
+    }
+  }, 1400);
+</script>
+
+</body>
+</html>

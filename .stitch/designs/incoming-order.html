@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121416;
+            color: #e2e2e5;
+        }
+        .headline-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-variant": "#333537",
+              "outline-variant": "#3d4a3d",
+              "tertiary-container": "#cc8d00",
+              "surface": "#121416",
+              "inverse-on-surface": "#2f3133",
+              "on-primary-fixed-variant": "#005321",
+              "on-primary": "#003915",
+              "on-secondary-fixed-variant": "#464747",
+              "surface-tint": "#52e078",
+              "on-surface": "#e2e2e5",
+              "background": "#121416",
+              "primary-fixed-dim": "#52e078",
+              "on-tertiary-container": "#442d00",
+              "on-surface-variant": "#bccbb9",
+              "on-secondary-fixed": "#1a1c1c",
+              "secondary-fixed": "#e3e2e2",
+              "primary": "#52e078",
+              "on-primary-fixed": "#002109",
+              "surface-bright": "#37393b",
+              "inverse-primary": "#006e2e",
+              "tertiary-fixed-dim": "#ffba3f",
+              "primary-fixed": "#71fe91",
+              "surface-container-low": "#1a1c1e",
+              "primary-container": "#00b14f",
+              "surface-dim": "#121416",
+              "on-error": "#690005",
+              "on-background": "#e2e2e5",
+              "on-secondary": "#2f3131",
+              "secondary-fixed-dim": "#c7c6c6",
+              "on-secondary-container": "#b8b8b8",
+              "secondary": "#c7c6c6",
+              "on-tertiary-fixed": "#281800",
+              "tertiary-fixed": "#ffdeae",
+              "outline": "#869585",
+              "error": "#ffb4ab",
+              "surface-container-high": "#282a2c",
+              "surface-container": "#1e2022",
+              "surface-container-lowest": "#0c0e10",
+              "error-container": "#93000a",
+              "on-primary-container": "#003a15",
+              "inverse-surface": "#e2e2e5",
+              "surface-container-highest": "#333537",
+              "on-tertiary": "#432c00",
+              "secondary-container": "#484949",
+              "on-tertiary-fixed-variant": "#604100",
+              "tertiary": "#ffba3f",
+              "on-error-container": "#ffdad6"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="w-full sticky top-0 z-50 bg-[#121416]/80 backdrop-blur-xl flex items-center justify-between px-6 py-4 w-full">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary">
+<img alt="Driver Profile Photo" class="w-full h-full object-cover" data-alt="Close-up portrait of a friendly Indonesian man wearing a green delivery uniform smiling confidently against a soft bokeh city background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASCmrw0h5qVMotSD2t94awLkC_LNm-vPMaSg6SjcAIPfuHPyPULTUjMtAMVV9dWEdXQkZTscoFvEUyjqV4wMqpvzlxpb7Y_XRM4iOT6539LMhioOkisMvy7H69M8TuMzOjlxMYCBfWUKjnlFor8dfWrk-gd4cOhUFFAvOh7-D3Q-l1fbJL-trBPm4UAetdSwXLVjQ6p1bSzq2yiI-RmD3q_3OyjB5lToKDzNJF15G8uQ04A3f1-0R45OcqPnFS0cQcUH0aPAoz2isT"/>
+</div>
+<span class="font-['Plus_Jakarta_Sans'] font-bold text-lg tracking-tight text-[#52e078]">Editorial Mobility</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-[#52e078] hover:opacity-80 transition-opacity tap-highlight-transparent active:scale-95 transition-transform">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas: Map & Order Card -->
+<main class="flex-grow relative flex flex-col">
+<!-- Map Background with Tonal Overlays -->
+<div class="absolute inset-0 z-0">
+<img alt="Map view" class="w-full h-full object-cover opacity-60" data-alt="Stylized dark mode satellite map view of Jakarta city streets with glowing neon green and orange traffic density heatmaps" data-location="Jakarta" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5HNqtd2ipkP5YPmWXRDyLuktFIIqur3iYJLk9rDgTk7GADrQ5RGk1h23DlKXyxJgLoNpp_G_N5Xk7RcFhWYleaSfM2ml5cKmqjcQCCxwoth3cyLKszRVKePuhpSgL5JbBAcJvmfLcyiZyxNWKwsiUHZgtqRJsxSNXhLqz--d06UPwbiHsNG4kD5IaidlU0lCz_pzSJeke-8GVoN6BlI3A4dsKcuoOyH3JYIDFgLO9-tXqpPTBlxPAU0XUpu4k3oB5T1t71yLcDm_o"/>
+<div class="absolute inset-0 bg-gradient-to-b from-surface/40 via-transparent to-surface"></div>
+</div>
+<!-- Floating Distance Indicators (Editorial Asymmetry) -->
+<div class="relative z-10 px-6 pt-4 space-y-3">
+<div class="flex gap-3">
+<div class="bg-surface-container-high/90 backdrop-blur-md px-4 py-3 rounded-xl border-l-4 border-primary shadow-xl">
+<p class="text-[0.6875rem] font-medium tracking-wide uppercase text-on-surface-variant mb-1">To Restaurant</p>
+<p class="headline-font font-bold text-lg text-primary">1.2 km to restaurant</p>
+</div>
+</div>
+<div class="flex justify-end">
+<div class="bg-surface-container-high/90 backdrop-blur-md px-4 py-3 rounded-xl border-r-4 border-tertiary shadow-xl">
+<p class="text-[0.6875rem] font-medium tracking-wide uppercase text-on-surface-variant mb-1">To Customer</p>
+<p class="headline-font font-bold text-lg text-tertiary">3.4 km to customer</p>
+</div>
+</div>
+</div>
+<!-- Order Content Container -->
+<div class="mt-auto relative z-10 px-6 pb-32">
+<!-- Glassmorphism Order Card -->
+<div class="bg-surface-container-highest/80 backdrop-blur-2xl rounded-3xl p-6 shadow-2xl border border-white/5 space-y-6">
+<!-- Status & Brand -->
+<div class="flex justify-between items-start">
+<div>
+<span class="bg-primary/20 text-primary px-3 py-1 rounded-full text-[0.6875rem] font-bold uppercase tracking-widest mb-2 inline-block">New Order</span>
+<h2 class="headline-font font-extrabold text-2xl leading-tight">Bakmi GM - Grand Indonesia</h2>
+</div>
+<div class="w-12 h-12 bg-surface-bright rounded-2xl flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-3xl">restaurant</span>
+</div>
+</div>
+<!-- Items Bento-ish Layout -->
+<div class="grid grid-cols-1 gap-3">
+<div class="flex items-center gap-4 bg-surface-container-low p-4 rounded-2xl">
+<div class="bg-primary-container text-on-primary-container font-bold rounded-lg w-8 h-8 flex items-center justify-center">1</div>
+<div>
+<p class="font-semibold text-on-surface">Bakmi Ayam Cah Jamur</p>
+<p class="text-sm text-on-surface-variant">Regular Portion, No Green Onion</p>
+</div>
+</div>
+<div class="flex items-center gap-4 bg-surface-container-low p-4 rounded-2xl">
+<div class="bg-primary-container text-on-primary-container font-bold rounded-lg w-8 h-8 flex items-center justify-center">1</div>
+<div>
+<p class="font-semibold text-on-surface">Es Teh Manis</p>
+<p class="text-sm text-on-surface-variant">Less Sugar</p>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<button class="w-full h-16 bg-primary-container text-on-primary-container rounded-2xl headline-font font-extrabold text-xl flex items-center justify-center gap-3 shadow-lg shadow-primary-container/20 active:scale-[0.98] transition-transform"><span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">navigation</span> Start Navigation</button>
+<!-- Milestone Progress -->
+<div class="pt-2">
+<div class="flex justify-between items-end mb-2">
+<p class="text-[0.6875rem] font-bold tracking-widest uppercase text-primary">Daily Target</p>
+<p class="headline-font font-bold text-sm">3/5 deliveries completed</p>
+</div>
+<div class="h-2 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full shadow-[0_0_12px_#52e078]" style="width: 60%;"></div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center pt-3 pb-8 px-12 bg-[#121416]/80 backdrop-blur-2xl rounded-t-[1.5rem] border-t border-white/5 shadow-[0_-8px_24px_rgba(0,0,0,0.3)]">
+<a class="flex flex-col items-center gap-1 text-[#52e078] scale-110 transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home_filled</span>
+<span class="font-['Inter'] text-[0.6875rem] font-medium tracking-wide uppercase">Beranda</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-500 opacity-60 hover:text-[#52e078] transition-colors" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-['Inter'] text-[0.6875rem] font-medium tracking-wide uppercase">Penghasilan</span>
+</a>
+</nav>
+<!-- Decorative Soft Glow (Design System Rule) -->
+<div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-32 bg-primary/10 blur-[100px] pointer-events-none z-0"></div>
+</body></html>

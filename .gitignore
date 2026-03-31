@@ -1,0 +1,15 @@
+# Environment / secrets — never commit these
+backend/.env
+*.env
+
+# SQLite local DB — Supabase is the source of truth
+backend/grab_dp.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+
+# macOS
+.DS_Store

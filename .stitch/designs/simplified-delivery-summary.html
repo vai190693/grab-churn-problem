@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Editorial Mobility - Delivery Summary</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #121416;
+            color: #e2e2e5;
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "tertiary-container": "#cc8d00",
+              "outline-variant": "#3d4a3d",
+              "surface-variant": "#333537",
+              "surface": "#121416",
+              "on-primary": "#003915",
+              "on-primary-fixed-variant": "#005321",
+              "inverse-on-surface": "#2f3133",
+              "surface-tint": "#52e078",
+              "on-secondary-fixed-variant": "#464747",
+              "on-surface-variant": "#bccbb9",
+              "primary-fixed-dim": "#52e078",
+              "on-tertiary-container": "#442d00",
+              "background": "#121416",
+              "on-surface": "#e2e2e5",
+              "secondary-fixed": "#e3e2e2",
+              "primary": "#52e078",
+              "on-secondary-fixed": "#1a1c1c",
+              "primary-fixed": "#71fe91",
+              "tertiary-fixed-dim": "#ffba3f",
+              "inverse-primary": "#006e2e",
+              "surface-bright": "#37393b",
+              "on-primary-fixed": "#002109",
+              "primary-container": "#00b14f",
+              "surface-container-low": "#1a1c1e",
+              "secondary-fixed-dim": "#c7c6c6",
+              "on-secondary": "#2f3131",
+              "surface-dim": "#121416",
+              "on-error": "#690005",
+              "on-background": "#e2e2e5",
+              "tertiary-fixed": "#ffdeae",
+              "secondary": "#c7c6c6",
+              "on-tertiary-fixed": "#281800",
+              "on-secondary-container": "#b8b8b8",
+              "outline": "#869585",
+              "surface-container-high": "#282a2c",
+              "surface-container": "#1e2022",
+              "error": "#ffb4ab",
+              "surface-container-lowest": "#0c0e10",
+              "on-primary-container": "#003a15",
+              "inverse-surface": "#e2e2e5",
+              "error-container": "#93000a",
+              "surface-container-highest": "#333537",
+              "on-tertiary": "#432c00",
+              "tertiary": "#ffba3f",
+              "on-error-container": "#ffdad6",
+              "secondary-container": "#484949",
+              "on-tertiary-fixed-variant": "#604100"
+            },
+            fontFamily: {
+              "headline": ["Plus Jakarta Sans"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "1.5rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            min-height: 100dvh;
+        }
+    </style>
+</head>
+<body class="font-body selection:bg-primary selection:text-on-primary">
+<!-- Top Navigation -->
+<header class="bg-[#121416]/80 backdrop-blur-xl w-full sticky top-0 z-50 flex items-center justify-between px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden border border-outline-variant/30">
+<img alt="Driver Profile Photo" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDR4lS4x1UdMkxY0EmCqwDcUhiPkz3zVKhIQrDdwgyCN5YN0PeX77yw0mcSPxoMQl4gtliBe_CowD_8ERwojs2n0TiUrfpYV2gb_tIzaM473VkZshXXqKDHsZDEaJjVQd4ppWbd0kTF_hhW_Imi5NUbUSEPvcUT4_MmpIN4giC-qqwG-ihy70c_wfW-9uSBGuoq3AnMgKXVCH9bK7eNIOFWv_oactrh4NZvwxdy6L0Udtu-4SeQmQHt93hs23zcLpyDpn9hP8ruhnSJ"/>
+</div>
+<span class="text-[#52e078] font-['Plus_Jakarta_Sans'] font-bold text-lg tracking-tight">Editorial Mobility</span>
+</div>
+<button class="text-[#52e078] hover:opacity-80 transition-opacity tap-highlight-transparent active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</header>
+<main class="px-6 pt-8 pb-32 max-w-md mx-auto">
+<!-- Celebration Header -->
+<section class="mb-10 text-center relative">
+<div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-primary/10 blur-[64px] rounded-full -z-10"></div>
+<div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-primary-container/20 border-2 border-primary mb-6">
+<span class="material-symbols-outlined text-primary text-4xl" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h1 class="font-headline font-extrabold text-4xl leading-tight tracking-tighter text-on-surface mb-2">
+                Delivery Completed!
+            </h1>
+<p class="text-on-surface-variant font-medium text-lg">Amazing job on that last route.</p>
+</section>
+<!-- Progress Bonus Card (Milestone) -->
+<section class="bg-gradient-to-br from-surface-container-highest to-surface-container rounded-xl p-6 mb-8 border border-white/5 shadow-xl">
+<div class="flex justify-between items-center mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" data-icon="stars" style="font-variation-settings: 'FILL' 1;">stars</span>
+<h3 class="font-headline font-bold text-on-surface">Starter Bonus Goal</h3>
+</div>
+<span class="text-primary font-headline font-bold">3/5</span>
+</div>
+<div class="w-full h-3 bg-surface-container-lowest rounded-full overflow-hidden mb-4">
+<div class="h-full bg-primary w-[60%] rounded-full relative">
+<div class="absolute inset-0 bg-gradient-to-r from-transparent to-white/20"></div>
+</div>
+</div>
+<p class="text-on-surface-variant text-sm leading-relaxed">
+                Complete <span class="text-on-surface font-semibold">2 more deliveries</span> today to unlock your <span class="text-tertiary font-bold">Rp50.000</span> performance bonus.
+            </p>
+</section>
+<!-- Bento Grid Stats (Simplified Distance Widgets) -->
+<div class="grid grid-cols-2 gap-4">
+<div class="col-span-2 bg-surface-container-high rounded-xl p-6 flex flex-col justify-between border border-white/5 relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10">
+<span class="material-symbols-outlined text-6xl" data-icon="route">route</span>
+</div>
+<div>
+<span class="font-label text-xs uppercase tracking-widest text-on-surface-variant opacity-70">Total Distance</span>
+<div class="flex items-baseline gap-1 mt-1">
+<span class="font-headline font-extrabold text-4xl text-primary">4.6</span>
+<span class="font-headline font-bold text-xl text-primary">km</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Shell -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center pt-3 pb-8 px-12 bg-[#121416]/80 backdrop-blur-2xl rounded-t-[1.5rem] border-t border-white/5 shadow-[0_-8px_24px_rgba(0,0,0,0.3)]">
+<a class="flex flex-col items-center gap-1 text-[#52e078] scale-110 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="home_app_fill" style="font-variation-settings: 'FILL' 1;">home_filled</span>
+<span class="font-['Inter'] text-[0.6875rem] font-medium tracking-wide uppercase">Beranda</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-gray-500 opacity-60 hover:text-[#52e078] transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="font-['Inter'] text-[0.6875rem] font-medium tracking-wide uppercase">Penghasilan</span>
+</a>
+</nav>
+</body></html>

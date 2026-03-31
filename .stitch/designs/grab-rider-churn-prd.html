@@ -1,0 +1,188 @@
+GRAB — Delivery Partner Churn Reduction App
+Product Requirements Document Indonesia Market | Version 1.0 | 2025
+Owner Market Status Last Updated Rider Product Team Indonesia Draft — For Review March 2025
+1. Executive Summary
+Grab's delivery partner (DP) ecosystem in Indonesia faces a significant early-stage churn problem. New DPs — often joining with high expectations — frequently go inactive before completing their first 5 deliveries due to three compounding factors: low earnings transparency, lack of geographic guidance on where to maximize order volume, and uncertainty about optimal working hours.
+This document specifies a focused, two-tab mobile experience — the GrabDP Starter App — designed specifically for new DPs during their onboarding window, active until the DP completes their first 5 deliveries, at which point they graduate to the full GrabDriver app. The product does not overload the user with features. Instead, it solves three precise problems:
+
+
+Earnings motivation via a visible, milestone-based reward on the home screen.
+
+Geographic guidance via a live heat spot map showing high-demand zones.
+
+Time guidance via passive suggested working slots, reducing guesswork without adding friction.
+Core hypothesis: New DPs who see a clear, near-term earnings target, know where to go, and know when to work are significantly more likely to complete their first 5 deliveries and convert into active, retained partners.
+2. Problem Statement
+2.1 The Churn Problem
+Rider churn — specifically the drop-off of new DPs before they complete their first 5 deliveries — directly impacts Grab's supply capacity and order fulfillment rates. The problem is particularly acute in Indonesia's Tier 1 and Tier 2 cities where the gig economy is competitive and DPs have optionality (Gojek, Shopee Food, etc.).
+2.2 Root Causes (Hypothesis)
+Root Cause Description Earnings Opacity DPs don't see a clear relationship between effort and reward. Per-order earnings feel unpredictable. No Geographic Guidance New DPs waste time idling in low-demand areas, leading to frustration and early exit. Time Uncertainty DPs don't know peak hours, leading to low order density during their sessions and poor income perception.
+3. Goals & Success Metrics
+3.1 Primary Goal
+Reduce DP churn rate before first-5-delivery completion by 20% within 6 months of launch in Indonesia.
+3.2 Secondary Goals
+
+
+Increase average deliveries completed in first 7 days (Day-7 delivery depth).
+
+Increase the proportion of DPs who reach the 5-delivery milestone (earning the package reward).
+
+Reduce time-to-first-order for new DPs by surfacing hot spots immediately on login.
+3.3 Key Metrics
+Metric Baseline (Assumed) Target Pre-5-Delivery Churn Rate ~55–65% (new DPs) Reduce by 20% 5-Delivery Milestone Completion ~40% of new DPs >60% of new DPs Day-7 Delivery Depth ~3 orders/DP >5 orders/DP Time-to-First-Order ~45 min average <25 min average Package Reward Redemption Rate N/A (new feature) >50% of eligible DPs
+4. User Persona
+Attribute Detail Persona Budi, New Delivery Partner Age 24–35 years old Location Jakarta, Surabaya, Bandung, or Medan Device Android mid-range (Samsung A-series, Redmi) Education SMA/SMK graduate; some Diploma Income Expectation IDR 4–7 juta/month from delivery work Motivation Flexible hours, supplement income, full-time income Pain Point Unsure where to wait, doesn't know peak hours, feels earnings are unpredictable Tech Comfort Moderate — uses WhatsApp, TikTok, Gojek daily
+5. Product Overview
+The GrabDP Starter App is a feature-flagged mode within the existing GrabDriver app, activated automatically for new DP accounts. It suppresses the standard driver interface and presents this simplified two-tab experience until the DP completes their 5th delivery, at which point the flag is cleared and the full GrabDriver app is revealed.
+Tab Purpose 🏠 Home Displays package earnings milestone, heat spot map, suggested timing slots, and online/offline toggle. Primary action surface. 💰 Earnings Present in navigation. Detailed design deferred to a separate PRD. Out of scope for V1.
+6. Feature Specifications — Home Tab
+6.1 Package Earnings Card
+Overview
+A prominent, always-visible card at the top of the Home tab that communicates a specific earnings reward the DP can unlock after completing their first 5 deliveries. This is a one-time, lifetime bonus — each DP can earn it exactly once. This card is the primary motivational hook designed to drive completion of the onboarding milestone.
+Earnings Design — Indonesia Market
+Bonus Condition Reward Value Starter Bonus Complete first 5 deliveries IDR 35,000
+Rationale: The average daily UMR in Jakarta is approximately IDR 450,000/day (~22 working days/month at IDR 10 juta UMR). A one-time bonus of IDR 35,000 for completing 5 deliveries represents ~7.7% of a daily wage, achievable in 2–3 hours of riding. Multiple tiers have been removed — since the bonus is once-per-lifetime, tiering creates confusion without additional motivation value.
+Card UI Specification
+
+
+Display: Large card with green background, bold IDR amount, and label: 'Selesaikan 5 antar, dapatkan bonus!' (Complete 5 deliveries, get a bonus!)
+
+Progress bar: Shows delivery count out of 5. Starts at 1/5 on first login — the act of going online for the first time counts as step 1. This is intentional: research on the Endowed Progress Effect (Nunes & Dreze, 2006) shows that users given a head start on a goal complete it up to 82% more often than those starting from zero, with identical actual effort required. Updates after each delivery.
+
+Package label: 'Starter Bonus — Sekali Seumur Hidup' (One-Time Lifetime Bonus).
+
+On completion: Card transitions to a celebratory state with confetti animation and a CTA to view earnings.
+
+Earnings amount: Displayed prominently. NOT hidden — this is the motivational anchor.
+6.2 Heat Spot Map
+Overview
+An interactive map displayed below the package earnings card. Shows real-time demand hot spots — geographic areas with high order density — so DPs know where to position themselves for faster order allocation.
+Visual Specification
+
+
+Map tiles: Google Maps or Grab's internal map tiles. Dark mode preferred for outdoor legibility.
+
+Hot zones: Colored heat overlay — red/orange for very high demand, yellow for moderate, transparent for no demand.
+
+Radius: Default zoom shows approximately 5km radius from the DP's current location.
+
+Zone labels: Top 3 zones labeled with area name (e.g., 'Kelapa Gading', 'SCBD', 'Cempaka Putih').
+
+Refresh: Every 3 minutes. Subtle timestamp shown: 'Diperbarui 2 menit lalu' (Updated 2 minutes ago).
+
+DP position: Motorbike icon at current GPS location.
+⚠️ Engineering flag: A 3-minute refresh may be too slow for a motorbike DP covering 2–3km per cycle. Data pipeline team to assess whether a 90-second refresh is feasible before build begins.
+Data Requirements
+
+
+Source: Hybrid demand signal model. Baseline layer built on historical order density (4-week rolling average, per 500m grid cell, by time-of-day). Real-time adjustment layer overlaid using live order signals from the past 15 minutes. If real-time signals deviate >30% from the historical baseline in a zone, the real-time layer takes precedence immediately. This balances infrastructure cost with accuracy during anomalies (rain, large events).
+
+Privacy: No individual restaurant or customer data exposed — only aggregate heat zones.
+
+Fallback: If GPS is unavailable, show last known location with a warning banner.
+6.3 Suggested Working Time Slots
+Overview
+A passive, read-only information panel below the map showing three recommended time slots when order volume is highest in the DP's area. Informational only — the DP does not select or commit to any slot. No active scheduling mechanism.
+Slot Design — Jakarta Example
+Slot Time Window Label Demand Context Slot 1 07:00 – 09:30 🌅 Sarapan Rush Breakfast + school/office commute Slot 2 11:30 – 13:30 ☀️ Makan Siang Lunch orders peak — highest volume Slot 3 17:30 – 20:30 🌙 Makan Malam Dinner + evening peak
+UI Specification
+
+
+Displayed as horizontally scrollable cards or stacked pills below the map.
+
+Currently active or upcoming slot highlighted with a green border.
+
+Past slots shown in grey (dimmed).
+
+No button, no selection state. Purely informational.
+
+Bahasa copy: 'Waktu terbaik untuk online:' (Best times to go online:)
+
+Location-personalized: Slot times derived from demand data local to where the DP is typically active. A DP around Kelapa Gading sees peak times for that area, not a city-wide average. For new DPs with fewer than 2 sessions of location history, city-level defaults apply.
+6.4 Going Online / Going Offline Button
+Overview
+A large, full-width toggle button at the bottom of the Home tab. Primary CTA for the DP to make themselves available for order allocation.
+State: Offline
+
+
+Button color: Grey (#AAAAAA) with white text.
+
+Label: 'Mulai Terima Order' (Start Receiving Orders)
+
+Tap action: Transitions to Online state. GPS activated. DP entered into order queue.
+State: Online
+
+
+Button color: Grab Green (#00B14F) with white text.
+
+Label: 'Sedang Online – Ketuk untuk Berhenti' (Online – Tap to Stop)
+
+Subtle animated pulse ring around the button indicates active state.
+
+Tap action: Shows confirmation bottom sheet — 'Yakin ingin offline?' (Sure you want to go offline?) with Confirm/Cancel.
+Transition Behavior
+
+
+Going Online: 0.5s animation, map zooms to current location, hot zones refresh.
+
+Going Offline mid-delivery: Not permitted. Button disabled, shows 'Selesaikan antar dulu' (Complete current delivery first).
+7. Order Flow Specification
+7.1 Incoming Order Screen
+When an order is received and accepted (or auto-assigned), the app transitions to the Active Order screen.
+Element Specification Distance to pickup Shown prominently: e.g., '1.2 km ke restoran' Distance to dropoff Shown after pickup: e.g., '3.4 km ke pelanggan' Per-order earnings ❌ NOT SHOWN. Intentionally hidden to anchor motivation to the package milestone, not per-trip micro-earnings. Progress bar Shown at bottom — updates to reflect delivery count toward the 5-delivery milestone (e.g., 3/5 completed) Navigation CTA 'Mulai Navigasi' button opens in-app navigation or Grab Maps Order details Restaurant name, item count. No customer price or order total shown.
+Design rationale: Per-order earnings create micro-frustration when a trip feels 'not worth it' due to distance or traffic. By anchoring the DP to the package milestone (IDR 35,000 for 5 orders), per-trip value becomes less salient. This is consistent with behavioral economics research on goal-gradient motivation — as the milestone gets closer, effort increases.
+7.2 Delivery Completion Screen
+Displayed after the DP marks an order as delivered, before returning to the Home tab.
+Elements Shown
+
+
+Total distance on this delivery: e.g., 'Jarak tempuh: 4.6 km'
+
+Cumulative distance today: e.g., 'Total hari ini: 12.3 km'
+
+Progress bar animation: smooth green fill with a micro-celebration at 5/5.
+
+Milestone state: e.g., '3 dari 5 antar selesai. Terus semangat!' (3 of 5 deliveries done. Keep going!)
+
+No earnings shown. The DP sees no IDR amount per delivery.
+
+CTA: 'Lanjut Terima Order' (Continue Receiving Orders) — returns to Home tab in Online state.
+Milestone Completion (5th Delivery)
+
+
+Full-screen celebration: confetti animation, Grab green burst.
+
+Message: 'Selamat! Bonus Perdana kamu sebesar IDR 35.000 sudah dikreditkan!' (Congratulations! Your one-time first bonus of IDR 35,000 has been credited!)
+
+CTA 1: 'Lihat Penghasilanku' (View My Earnings) → goes to Earnings tab.
+
+CTA 2: 'Lanjut Antar' (Continue Delivering) — returns to Home tab in Online state. The DP now enters the full GrabDriver app experience.
+8. Earnings Tab
+The Earnings tab is present in the app as the second of two tabs. Its detailed design and feature specification are deferred and will be covered in a separate PRD. For V1, the tab should be visible in the navigation but its contents are out of scope.
+9. Non-Functional Requirements
+Requirement Specification Platform Android first (>85% of Indonesian DP device base). iOS in Phase 2. Minimum Android Version Android 8.0 (Oreo) and above Offline Behavior Home tab must be viewable offline. Map shows cached version with 'Peta tidak tersedia' banner. Online/Offline button requires connectivity. App Size Initial APK <20MB. Incremental map tile caching, not pre-download. Performance Home tab load time <1.5 seconds on 4G. Map tile render <2 seconds. Language Bahasa Indonesia primary. No English strings in DP-facing UI. Accessibility Minimum tap target 44x44pt. Text minimum 14sp. High contrast ratio on map overlays. Battery GPS polling max every 30 seconds while Online. No background GPS when Offline. Data Usage Map tiles optimized. Estimated <5MB/hour of active use on 4G.
+10. Decisions Log
+All ten questions have been resolved by the product owner. Documented below for engineering, design, and finance reference.
+# Question / Decision Decision / Implication 1 ✅ What defines a 'new DP' and what is the graduation trigger? Delivery-count based. After the DP completes their 5th delivery, they automatically graduate to the full GrabDriver app. Time-based cutoffs are not used. Engineering must implement a delivery counter that triggers app graduation on completion of order #5. 2 ✅ Can the 5-delivery package bonus be earned more than once? One-time, lifetime only. Each DP account can earn this bonus exactly once. Backend must enforce a per-DP-ID eligibility flag permanently set on first bonus credit. 3 ✅ Who funds the package bonuses? Funded entirely by Grab. No merchant cost-sharing. Finance team to provision budget line under DP Acquisition/Retention. Total liability capped at (new DPs onboarded) × (IDR 35,000). A/B testing of bonus amounts should be scoped with Finance before pilot launch. 4 ✅ Does the heat spot map use real-time or historical demand data? Hybrid model. Historical baseline (4-week rolling average by time-of-day, per 500m grid) with a real-time override layer where live signals deviate significantly. Data pipeline team to define the deviation threshold and override latency SLA. Seasonal adjustments out of scope for V1. 5 ✅ Are the three suggested timing slots fixed city-wide or personalized? Personalized to the DP's location. Derived from historical demand patterns where the DP is typically active. For new DPs with no location history, city-level defaults apply (threshold: 2+ sessions). Data science team to define location clustering logic. 6 ✅ Can a DP manually reject an assigned order? Yes. DPs can accept or reject orders. No explicit rejection flow UI required — standard platform rejection behaviour applies. Onboarding copy should note repeated rejections may affect order allocation priority. 7 ✅ Is this a standalone app or within the existing GrabDriver app? Feature-flagged mode within GrabDriver. Conditional UI layer activates for new DP accounts and suppresses the standard driver interface until the 5-delivery graduation trigger is hit. No separate APK or app store listing required. 8 ✅ What is the graduation transition experience? Deferred — out of scope for MVP. On the 5th delivery, the app transitions to the standard GrabDriver interface without a guided walkthrough. V2 item. Product team to monitor graduation-point drop-off in pilot data. 9 ✅ Should suggested timing slots auto-adjust for local events (e.g., Ramadan)? Out of scope for V1. Static city-level historical averages only. Seasonal adjustments deferred to V2. Product team to monitor slot accuracy during Ramadan. 10 ✅ When are package bonuses credited to the DP? Instantly upon completion of the 5th delivery. Credit event must be triggered synchronously with delivery confirmation, before the celebration screen is shown. Finance and payments team to confirm wallet credit SLA supports instant disbursement.
+11. Out of Scope — V1
+The following are explicitly excluded from Version 1:
+
+
+In-app chat or support ticketing
+
+Multi-service support (GrabCar, GrabBike) — GrabFood/GrabExpress delivery only
+
+DP rating or performance feedback display
+
+Referral or social features
+
+Order history with per-trip IDR breakdown
+
+iOS version
+
+Multi-language support (English, Javanese, etc.) — Bahasa Indonesia only
+
+In-app promotions or upsell from Grab services
+12. Indicative Timeline
+Phase Duration Key Deliverables Discovery & Alignment Weeks 1–2 Stakeholder sign-off on PRD, Finance budget line confirmed, data pipeline scoping with engineering Design & Prototyping Weeks 3–5 Figma prototypes, Bahasa UX copy, DP user testing (Jabodetabek) Engineering Build Weeks 6–12 Android build, map integration, backend bonus logic QA & UAT Weeks 13–14 Internal testing, field testing with 20 DPs in Jakarta Pilot Launch Weeks 15–18 500-DP pilot in Jakarta. Monitor pre-5-delivery churn and delivery depth metrics. Full Indonesia Rollout Weeks 19–24 Phased rollout by city. A/B test bonus amount (IDR 35k vs alternatives).
+CONFIDENTIAL | Grab Indonesia | v1.0 | Rider Product Team
